@@ -8,18 +8,20 @@
 import Foundation
 
 protocol AnalyticsProtocol {
-    func log(_ event: String, properties: [String: Any]?)
+    func log(_ event: String, properties: [String: Any]?) async
 }
 
 /// Implementação simples que escreve em um arquivo local e no console.
 /// DESAFIO: transformar em Singleton; adicionar fila serial para thread-safety.
-final class AnalyticsManager: AnalyticsProtocol {
+actor AnalyticsManager: AnalyticsProtocol {
+    static var shared = AnalyticsManager()
+    
     private let fileURL: URL = {
         let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
         return dir.appendingPathComponent("analytics.log")
     }()
 
-    init() {}
+    private init() {}
 
     func log(_ event: String, properties: [String: Any]? = nil) {
         let line: String = {
