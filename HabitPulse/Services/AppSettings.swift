@@ -8,34 +8,39 @@
 import Foundation
 
 protocol AppSettingsProtocol {
-    var showQuotesOnTop: Bool { get set }
-    var enableAnalytics: Bool { get set }
+    func getShowQuotesOnTop() async -> Bool
+    func setShowQuotesOnTop(_ newValue: Bool) async
+    func getEnableAnalytics() async -> Bool
+    func setEnableAnalytics(_ newValue: Bool) async
 }
 
-/// Implementação baseada em UserDefaults.
-/// ESTADO ATUAL: não é singleton para facilitar testes.
-/// DESAFIO: transformar em Singleton seguro à thread e fácil de usar.
-final class AppSettings: AppSettingsProtocol {
+
+actor AppSettings: AppSettingsProtocol {
+    static let shared = AppSettings()
     private let defaults = UserDefaults.standard
+    
     private enum Keys {
         static let showQuotesOnTop = "settings.showQuotesOnTop"
         static let enableAnalytics = "settings.enableAnalytics"
     }
-
-    init() {}
-
-    var showQuotesOnTop: Bool {
-        get { defaults.bool(forKey: Keys.showQuotesOnTop) }
-        set { defaults.set(newValue, forKey: Keys.showQuotesOnTop) }
+    
+    private init() {}
+    
+    internal func getShowQuotesOnTop() -> Bool {
+        defaults.bool(forKey: Keys.showQuotesOnTop)
     }
-
-    var enableAnalytics: Bool {
-        get {
-            // default true se nunca setado
-            if defaults.object(forKey: Keys.enableAnalytics) == nil { return true }
-            return defaults.bool(forKey: Keys.enableAnalytics)
-        }
-        set { defaults.set(newValue, forKey: Keys.enableAnalytics) }
+    
+    internal func setShowQuotesOnTop(_ newValue: Bool) {
+        defaults.set(newValue, forKey: Keys.showQuotesOnTop)
+    }
+    
+    internal func getEnableAnalytics() -> Bool {
+        if defaults.object(forKey: Keys.enableAnalytics) == nil { return true }
+        return defaults.bool(forKey: Keys.enableAnalytics)
+    }
+    
+    internal func setEnableAnalytics(_ newValue: Bool) {
+        defaults.set(newValue, forKey: Keys.enableAnalytics)
     }
 }
 

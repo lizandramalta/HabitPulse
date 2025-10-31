@@ -7,7 +7,6 @@
 
 import Foundation
 
-
 @MainActor
 @Observable
 final class SettingsViewModel {
@@ -20,16 +19,26 @@ final class SettingsViewModel {
     init(settings: AppSettingsProtocol, analytics: AnalyticsProtocol) {
         self.settings = settings
         self.analytics = analytics
-        self.showQuotesOnTop = settings.showQuotesOnTop
-        self.enableAnalytics = settings.enableAnalytics
+        self.showQuotesOnTop = false
+        self.enableAnalytics = true
+        
+        Task { [weak self] in
+            guard let self else { return }
+            self.showQuotesOnTop = await settings.getShowQuotesOnTop()
+            self.enableAnalytics = await settings.getEnableAnalytics()
+        }
     }
     
     func save() {
-        settings.showQuotesOnTop = showQuotesOnTop
-        settings.enableAnalytics = enableAnalytics
-        analytics.log("settings_saved", properties: [
-            "showQuotesOnTop": showQuotesOnTop,
-            "enableAnalytics": enableAnalytics
-        ])
+        Task {
+            await settings.setShowQuotesOnTop(showQuotesOnTop)
+            await settings.setEnableAnalytics(enableAnalytics)
+            await analytics.log("settings_saved", properties: [
+                "showQuotesOnTop": showQuotesOnTop,
+                "enableAnalytics": enableAnalytics
+            ])
+        }
+        
     }
 }
+

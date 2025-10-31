@@ -11,8 +11,8 @@ import SwiftUI
 struct HabitPulseApp: App {
     // Dependências padrão (aqui ainda sem singletons)
     private let store: HabitStore = FileHabitStore()
-    private let settings = AppSettings()          // TODO: você vai trocar para .shared
-    private let analytics = AnalyticsManager()    // TODO: você vai trocar para .shared
+    private let settings = AppSettings.shared          // TODO: você vai trocar para .shared
+    private let analytics = AnalyticsManager.shared  // TODO: você vai trocar para .shared
     private let quoteService = QuoteService(client: NetworkClient())
 
     var body: some Scene {
